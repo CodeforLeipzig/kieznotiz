@@ -15,6 +15,7 @@ import com.github.jasminb.jsonapi.ResourceConverter
 import java.io.File
 import java.io.FileWriter
 import java.io.IOException
+import java.net.URI
 import java.net.URL
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -64,7 +65,7 @@ class JsonWalker(
 ) {
 
     fun walk(offset: Int = 0): List<String> {
-        val downloadUrl = URL("${url}${queryFragment(offset)}")
+        val downloadUrl = URI("${url}${queryFragment(offset)}").toURL()
         val rootNode = downloadUrl.openStream().use { objectMapper.readValue(it, JsonNode::class.java) }
         val dataNode = rootNode.get("data") as ArrayNode
         return if (!(dataNode.isNull || dataNode.size() == 0)) {
@@ -94,7 +95,7 @@ class ElementsWalker<T>(
 ) {
 
     fun walk(offset: Int = 0): List<T> {
-        val downloadUrl = URL("${url}${queryFragment(offset)}")
+        val downloadUrl = URI("${url}${queryFragment(offset)}").toURL()
         val elements = downloadUrl.openStream().use {
             val result = converter.readDocumentCollection(it, clazz)
             result.errors?.forEach { error -> println(error) }
@@ -164,7 +165,7 @@ class SimpleURLResolver : RelationshipResolver {
             return ByteArray(0)
         }
         try {
-            URL(relationshipURL).openStream().use {
+            URI(relationshipURL).toURL().openStream().use {
                 return it.readAllBytes()
             }
         } catch(e: Exception) {
