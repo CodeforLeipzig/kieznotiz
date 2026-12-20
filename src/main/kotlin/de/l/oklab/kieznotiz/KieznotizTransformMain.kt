@@ -17,7 +17,9 @@ import java.io.FileWriter
 import java.io.IOException
 import java.net.URI
 import java.net.URL
+import java.net.URLEncoder
 import java.time.LocalDateTime
+import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.*
@@ -129,7 +131,15 @@ fun readEvents() {
         ResourceConverter(objectMapper, Event::class.java, Actor::class.java, District::class.java, Image::class.java)
     converter.setGlobalResolver(SimpleURLResolver())
     val elemsPerPage = 50
-    val queryFragment = { offset: Int -> "?page%5Boffset%5D=${offset}&page%5Blimit%5D=${elemsPerPage}" }
+    val today = URLEncoder.encode(
+        OffsetDateTime.now().truncatedTo(ChronoUnit.DAYS).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
+        Charsets.UTF_8
+    )
+    val queryFragment = { offset: Int ->
+        "?filter%5Boccurrences.end_value%5D%5Boperator%5D=%3E%3D" +
+        "&filter%5Boccurrences.end_value%5D%5Bvalue%5D=${today}" +
+        "&page%5Boffset%5D=${offset}&page%5Blimit%5D=${elemsPerPage}"
+    }
     val eventsWalker = ElementsWalker(
         "https://leipziger-ecken.de/jsonapi/events",
         queryFragment,
